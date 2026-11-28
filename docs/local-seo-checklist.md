@@ -39,7 +39,7 @@ Don't add keywords to the business name (e.g. "Flying Advisors Private Jet Chart
    - proof of the office, such as a utility bill or lease
 8. **Hours:** enter the office's real hours. The 24/7 WhatsApp desk can go in the description, not as "Open 24 hours", unless the office really is.
 9. **Services:** add each service with a one-line description, copied from the website: Private jet charter, Empty leg flights, Group & event charter, Air ambulance & medical repatriation, Aircraft acquisition, Aircraft sales.
-10. **Photos:** logo (`public/assets/brand/fa-logo@2x.png`), cover image (`public/assets/share/og-home-v1.jpg`), the office exterior and interior, and the team. Only use aircraft photos you have the rights to.
+10. **Photos:** logo (`public/assets/brand/fa-logo@2x.png`), cover image (`public/assets/share/og-home-v2.jpg`), the office exterior and interior, and the team. Only use aircraft photos you have the rights to.
 11. **Description:** use the short description above, and you may add the broker disclosure.
 12. **After verification:**
     - Ask real clients for Google reviews.

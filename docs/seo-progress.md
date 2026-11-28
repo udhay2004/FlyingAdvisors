@@ -43,7 +43,7 @@ _Last updated: 19 November 2026_
 | Real 404s: unknown URLs return status 404 and a branded, `noindex` page instead of a copy of the homepage | `Caddyfile` (Railway web server config), `Staticfile`, `404.html`, `src/notfound.ts` |
 | Absolute asset paths (`base: '/'`) so pages at deeper URLs load correctly | `vite.config.ts` |
 | Canonical tag; descriptive title and meta description | `index.html` |
-| Open Graph and Twitter tags with a 1200×630 share image | `index.html`, `public/assets/share/og-home-v1.jpg`, `scripts/build-share-image.mjs` |
+| Open Graph and Twitter tags with a 1200×630 share image | `index.html`, `public/assets/share/og-home-v2.jpg`, `scripts/build-share-image.mjs` |
 | FAQ uses native `<details>/<summary>`: every answer is in the HTML, not hidden, and works without JavaScript | `index.html`, `src/forms.ts`, `src/main.css` |
 
 **Checked locally**, on a server that behaves like Railway with the fallback off:

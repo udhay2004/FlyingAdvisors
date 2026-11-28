@@ -71,7 +71,7 @@ function header(page) {
   return `<header class="site-header">
       <nav class="main-nav" aria-label="Primary">
         <a class="brand" href="/" aria-label="Flying Advisors, home">
-          <img class="brand__mark" src="/assets/brand/fa-mark.png" srcset="/assets/brand/fa-mark.png 1x, /assets/brand/fa-mark@2x.png 2x" width="101" height="64" alt="" />
+          <img class="brand__mark" src="/assets/brand/fa-mark.png" srcset="/assets/brand/fa-mark.png 1x, /assets/brand/fa-mark@2x.png 2x" width="156" height="64" alt="" />
           <span class="brand__text">
             <span class="brand__name">Flying Advisors</span>
             <span class="brand__tag">Global private aviation ecosystem</span>
@@ -106,7 +106,7 @@ function header(page) {
 export const FOOTER = `<footer class="site-footer">
       <div class="container">
         <div class="site-footer__brand">
-          <img class="site-footer__logo" src="/assets/brand/fa-logo.png" srcset="/assets/brand/fa-logo.png 1x, /assets/brand/fa-logo@2x.png 2x" width="291" height="140" alt="Flying Advisors" loading="lazy" />
+          <img class="site-footer__logo" src="/assets/brand/fa-logo.png" srcset="/assets/brand/fa-logo.png 1x, /assets/brand/fa-logo@2x.png 2x" width="304" height="140" alt="Flying Advisors" loading="lazy" />
           <p class="site-footer__blurb">The global private aviation ecosystem. Independent broker for charter, empty legs and aircraft sales.</p>
           <address class="site-footer__address">
             <span>A-143, Sector 63, Noida, Uttar Pradesh 201301, India</span>

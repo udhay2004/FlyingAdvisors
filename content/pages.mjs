@@ -19,7 +19,7 @@ export const SITE = {
   url: 'https://flyingadvisors.com',
   updated: '2026-11-19',
   homeUpdated: '2026-11-19',
-  ogImage: '/assets/share/og-home-v1.jpg',
+  ogImage: '/assets/share/og-home-v2.jpg',
 };
 
 // Plain facts for /llms.txt and /llms-full.txt (AI assistants). Same rules as

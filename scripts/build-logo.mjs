@@ -19,8 +19,8 @@ const SOURCE = join(DIR, 'logo-source.jpg');
 const BLACK = 14; // JPEG noise floor of the background
 
 // Regions of the source image (left, top, width, height).
-const EMBLEM = { left: 440, top: 190, width: 660, height: 390 };
-const FULL = { left: 180, top: 190, width: 1176, height: 560 };
+const EMBLEM = { left: 240, top: 185, width: 1056, height: 440 };
+const FULL = { left: 110, top: 185, width: 1320, height: 620 };
 
 async function toTransparent(region) {
   const { data, info } = await sharp(SOURCE).extract(region).removeAlpha().raw().toBuffer({ resolveWithObject: true });

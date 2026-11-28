@@ -3,7 +3,7 @@
 //
 //   node scripts/build-share-image.mjs
 //
-// Output: public/assets/share/og-home-v1.jpg
+// Output: public/assets/share/og-home-v2.jpg
 // If you change the image, bump the version in the file name (and in
 // index.html) so WhatsApp, LinkedIn and Cloudflare stop showing the old one.
 
@@ -35,6 +35,6 @@ await sharp(photo)
     { input: logo, left: Math.round((W - lw) / 2), top: Math.round((H - lh) / 2) },
   ])
   .jpeg({ quality: 84, mozjpeg: true })
-  .toFile(join(ROOT, 'share', 'og-home-v1.jpg'));
+  .toFile(join(ROOT, 'share', 'og-home-v2.jpg'));
 
 console.log('Share image written.');
