@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { FORM_ENDPOINT, SIMULATE_SUBMIT, WEB3FORMS_ACCESS_KEY } from './config';
+import { attachDatePicker, todayIso } from './datepicker';
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
 type Messages = Record<string, Partial<Record<keyof ValidityState, string>>>;
@@ -235,12 +236,10 @@ export function initQuoteForm(form: HTMLFormElement): QuoteForm {
     });
   });
 
-  // Dates cannot be in the past; return cannot precede departure.
-  const today = new Date().toISOString().slice(0, 10);
-  form.querySelectorAll<HTMLInputElement>('[data-date-min]').forEach((input) => (input.min = today));
-  departure.addEventListener('change', () => {
-    returnInput.min = departure.value || today;
-  });
+  // Drop-down calendars: past days are blocked out, and the return date
+  // cannot be before the departure date.
+  const returnPicker = attachDatePicker(returnInput);
+  attachDatePicker(departure, (iso) => returnPicker.setMin(iso || todayIso()));
 
   // Steppers (guests 1–50, pets 1–10): limits come from data-min / data-max.
   form.querySelectorAll<HTMLElement>('[data-stepper]').forEach((stepper) => {
