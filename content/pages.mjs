@@ -796,7 +796,7 @@ const LEGAL = [
       <section class="page-section">
         <h2>Service providers</h2>
         <ul>
-          <li><strong>Web3Forms</strong> delivers website form submissions to our inbox by email.</li>
+          <li><strong>Resend</strong> delivers website form submissions to our inbox by email.</li>
           <li><strong>Cloudflare</strong> provides content delivery and security for the website.</li>
           <li><strong>Railway</strong> hosts the website.</li>
           <li><strong>WhatsApp</strong> (Meta) carries messages if you contact us there.</li>
