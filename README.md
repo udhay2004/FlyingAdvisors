@@ -96,18 +96,22 @@ into `dist/` and regenerates `dist/sitemap.xml`.
 ## Config (`src/config.ts`)
 
 - Forms: both forms (quote and contact) post to the site's own server,
-  `server.mjs`, at `/api/enquiry`. It emails each lead straight to the inbox
-  through Resend (the same service the Connect Ventures backend uses). Set
-  these as Railway variables (never in the code; see `.env.example`):
+  `server.mjs`, at `/api/enquiry`, which emails each lead straight to the
+  inbox. Set one of these as Railway variables (never in the code; see
+  `.env.example`):
 
   ```
-  RESEND_API_KEY=re_...                       # required
-  LEADS_TO=concierge@flyingadvisors.com       # optional, comma-separated
-  LEADS_FROM=Flying Advisors Website <leads@flyingadvisors.com>   # optional
+  # A: the company mailbox over SMTP (Railway Pro plan only)
+  SMTP_USER=concierge@flyingadvisors.com
+  SMTP_PASS=<Zoho app password>
+  # B: any Railway plan, a free Resend key (used instead of SMTP when set)
+  RESEND_API_KEY=re_...
+  # optional
+  LEADS_TO=concierge@flyingadvisors.com
   ```
 
-  Without `RESEND_API_KEY` the forms show "That did not go through" and the
-  lead is written to the Railway logs instead.
+  If neither is set, the forms show "That did not go through" and the lead is
+  written to the Railway logs instead.
 
   `server.mjs` also serves the site, with the same headers, caching, clean
   URLs and real 404s the old `Caddyfile` had (kept for reference, no longer
