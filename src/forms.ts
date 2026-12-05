@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { FORM_ENDPOINT, SIMULATE_SUBMIT, WEB3FORMS_ACCESS_KEY } from './config';
+import { FORM_ENDPOINT, SIMULATE_SUBMIT } from './config';
 import { attachDatePicker, todayIso } from './datepicker';
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
@@ -37,7 +37,7 @@ const CTA_LABELS: Record<string, string> = {
   sell: 'Submit your query',
 };
 
-// Readable labels for the enquiry email (Web3Forms prints field names as-is).
+// Readable labels for the enquiry email (the server prints field names as-is).
 const EMAIL_LABELS: Record<string, string> = {
   type: 'Enquiry type',
   trip: 'Trip',
@@ -60,8 +60,8 @@ const EMAIL_LABELS: Record<string, string> = {
   message: 'Message',
 };
 
-// Fields Web3Forms reads itself, sent under their own names.
-const WEB3FORMS_FIELDS = new Set(['access_key', 'subject', 'from_name', 'botcheck', 'email']);
+// Fields the server reads itself, sent under their own names.
+const RAW_FIELDS = new Set(['subject', 'from_name', 'botcheck', 'email']);
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -78,11 +78,6 @@ function messageFor(control: Control): string {
 // ---------------------------------------------------------------------------
 
 function wireForm(form: HTMLFormElement, endpoint: string): void {
-  const key = form.querySelector<HTMLInputElement>('[data-access-key]');
-  if (key) key.value = WEB3FORMS_ACCESS_KEY;
-  if (!WEB3FORMS_ACCESS_KEY && !SIMULATE_SUBMIT) {
-    console.warn('VITE_WEB3FORMS_ACCESS_KEY is not set: form submissions will fail.');
-  }
   const wrap = form.parentElement!;
   const status = form.querySelector<HTMLElement>('[data-status]');
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
@@ -138,7 +133,7 @@ function wireForm(form: HTMLFormElement, endpoint: string): void {
     const payload: Record<string, string> = {};
     for (const [name, value] of new FormData(form).entries()) {
       if (typeof value !== 'string' || (name !== 'botcheck' && value.trim() === '')) continue;
-      payload[WEB3FORMS_FIELDS.has(name) ? name : (EMAIL_LABELS[name] ?? name)] = value.trim();
+      payload[RAW_FIELDS.has(name) ? name : (EMAIL_LABELS[name] ?? name)] = value.trim();
     }
 
     try {

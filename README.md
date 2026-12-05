@@ -95,16 +95,23 @@ into `dist/` and regenerates `dist/sitemap.xml`.
 
 ## Config (`src/config.ts`)
 
-- Forms: both forms (quote and contact) are emailed through Web3Forms. The
-  access key is **not** in the code; set it as an environment variable:
+- Forms: both forms (quote and contact) post to the site's own server,
+  `server.mjs`, at `/api/enquiry`. It emails each lead straight to the inbox
+  through Resend (the same service the Connect Ventures backend uses). Set
+  these as Railway variables (never in the code; see `.env.example`):
 
   ```
-  VITE_WEB3FORMS_ACCESS_KEY=your-web3forms-key
+  RESEND_API_KEY=re_...                       # required
+  LEADS_TO=concierge@flyingadvisors.com       # optional, comma-separated
+  LEADS_FROM=Flying Advisors Website <leads@flyingadvisors.com>   # optional
   ```
 
-  On Railway add it under the service's Variables, then redeploy (it is read
-  at build time). Locally, put the same line in `.env.local` (git-ignored;
-  see `.env.example`).
+  Without `RESEND_API_KEY` the forms show "That did not go through" and the
+  lead is written to the Railway logs instead.
+
+  `server.mjs` also serves the site, with the same headers, caching, clean
+  URLs and real 404s the old `Caddyfile` had (kept for reference, no longer
+  used once `npm start` exists). Run it locally with `npm run build && npm start`.
 - `SIMULATE_SUBMIT`: `true` fakes a successful send for testing without email.
 - `LENIS_LERP`: scroll glide. `SLOW_SCROLL`: how far each photo lags behind
   the page (0.4 = moves at 60% of page speed).

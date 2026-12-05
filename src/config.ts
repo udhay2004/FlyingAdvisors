@@ -5,13 +5,11 @@
 // ---------------------------------------------------------------------------
 
 /**
- * Both forms are emailed through Web3Forms (https://web3forms.com).
- * The access key comes from the VITE_WEB3FORMS_ACCESS_KEY environment variable
- * (Railway service variables, or .env.local on your machine). It is read at
- * build time, so rebuild after changing it.
+ * Both forms post to the site's own server (server.mjs), which emails each
+ * lead straight to the inbox through Resend. The inbox and the Resend key are
+ * Railway variables (LEADS_TO, RESEND_API_KEY); see server.mjs.
  */
-export const WEB3FORMS_ACCESS_KEY: string = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? '';
-export const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
+export const FORM_ENDPOINT = '/api/enquiry';
 
 /**
  * While true, submitting skips the network and shows the success state after a
