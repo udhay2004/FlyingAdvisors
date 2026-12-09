@@ -116,6 +116,19 @@ into `dist/` and regenerates `dist/sitemap.xml`.
   `server.mjs` also serves the site, with the same headers, caching, clean
   URLs and real 404s the old `Caddyfile` had (kept for reference, no longer
   used once `npm start` exists). Run it locally with `npm run build && npm start`.
+- Bot protection: both forms can show a Cloudflare Turnstile "I am human"
+  check (`src/captcha.ts`, loaded only when a form is near the screen). In
+  Cloudflare → Turnstile → Add widget (hostname `flyingadvisors.com`, mode
+  Managed), then add **both** Railway variables and redeploy:
+
+  ```
+  VITE_TURNSTILE_SITE_KEY=0x...   # public, read at build time
+  TURNSTILE_SECRET_KEY=0x...      # server.mjs refuses leads without a valid token
+  ```
+
+  With neither set, the check is off and the forms work as before. Never set
+  only the secret: every lead would be refused. The hidden `botcheck`
+  honeypot and the per-IP rate limit stay on regardless.
 - `SIMULATE_SUBMIT`: `true` fakes a successful send for testing without email.
 - `LENIS_LERP`: scroll glide. `SLOW_SCROLL`: how far each photo lags behind
   the page (0.4 = moves at 60% of page speed).

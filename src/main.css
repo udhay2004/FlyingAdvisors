@@ -3048,3 +3048,12 @@ a.contact-item__value:hover {
     height: 24px;
   }
 }
+
+/* Turnstile slot: reserve the widget's height so the form doesn't jump */
+.form-captcha {
+  min-height: 65px;
+  margin-block: 0.25rem 1rem;
+}
+.form-captcha[hidden] {
+  display: none;
+}

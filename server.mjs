@@ -22,6 +22,12 @@
 //   LEADS_FROM      sender on the domain verified in Resend.
 //                   Default: Flying Advisors Website <leads@flyingadvisors.com>
 //
+// Bot protection (Cloudflare Turnstile, free): create a widget for
+// flyingadvisors.com in Cloudflare (Turnstile → Add widget), then set BOTH:
+//   VITE_TURNSTILE_SITE_KEY  the public site key (read when the site is built)
+//   TURNSTILE_SECRET_KEY     the secret key (checked here, per submission)
+// With the secret set, leads without a valid "I am human" token are refused.
+//
 // Run locally: npm run build && npm start
 
 import { createServer } from 'node:http';
@@ -41,6 +47,8 @@ const LEADS_TO = (process.env.LEADS_TO || 'concierge@flyingadvisors.com').split(
 const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
 const LEADS_FROM = process.env.LEADS_FROM || 'Flying Advisors Website <leads@flyingadvisors.com>';
+const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '').trim();
+const TURNSTILE_VERIFY_URL = process.env.TURNSTILE_VERIFY_URL || 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const EMAIL_VIA = RESEND_API_KEY ? 'Resend' : (SMTP_USER && SMTP_PASS) || process.env.SMTP_TEST === 'json' ? SMTP_HOST : '';
 const EMAIL_ON = Boolean(EMAIL_VIA);
 
@@ -165,7 +173,28 @@ function rateLimited(ip) {
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const EMAIL_RE = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]{2,}$/;
 // Sent by the form but not shown as rows in the email.
-const META_FIELDS = new Set(['subject', 'botcheck', 'from_name', 'access_key']);
+const META_FIELDS = new Set(['subject', 'botcheck', 'from_name', 'access_key', 'cf-turnstile-response']);
+
+// Cloudflare Turnstile check. Returns true when the token is valid. If
+// Cloudflare itself can't be reached, the lead is let through (and logged)
+// rather than lost; bots can't cause that.
+async function humanCheck(token, ip) {
+  if (!token) return false;
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: token, ...(ip ? { remoteip: ip } : {}) }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const result = await response.json();
+    if (!result.success) console.warn('[enquiry] Turnstile rejected:', (result['error-codes'] || []).join(', '));
+    return Boolean(result.success);
+  } catch (error) {
+    console.error('[enquiry] Turnstile check unavailable, letting the lead through:', error.message);
+    return true;
+  }
+}
 
 function json(res, status, data) {
   res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -232,6 +261,10 @@ async function handleEnquiry(req, res) {
 
   // Spam trap: the hidden checkbox is never ticked by people. Pretend success.
   if (fields.botcheck) return json(res, 200, { success: true });
+
+  if (TURNSTILE_SECRET_KEY && !(await humanCheck(fields['cf-turnstile-response'], ip))) {
+    return json(res, 403, { success: false, message: 'Please complete the "I am human" check and try again.' });
+  }
 
   const visitorEmail = fields.email && EMAIL_RE.test(fields.email) ? fields.email : '';
   const contact = visitorEmail || fields['Mobile / WhatsApp'];
@@ -312,5 +345,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`flyingadvisors.com listening on :${PORT} (email ${EMAIL_ON ? `on via ${EMAIL_VIA}` : 'OFF: set SMTP_USER + SMTP_PASS, or RESEND_API_KEY'}, leads to ${LEADS_TO.join(', ')})`);
+  console.log(`flyingadvisors.com listening on :${PORT} (email ${EMAIL_ON ? `on via ${EMAIL_VIA}` : 'OFF: set SMTP_USER + SMTP_PASS, or RESEND_API_KEY'}, leads to ${LEADS_TO.join(', ')}, bot check ${TURNSTILE_SECRET_KEY ? 'on' : 'off'})`);
 });

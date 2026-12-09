@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { attachCaptcha } from './captcha';
 import { FORM_ENDPOINT, SIMULATE_SUBMIT } from './config';
 import { attachDatePicker, todayIso } from './datepicker';
 
@@ -83,6 +84,9 @@ function wireForm(form: HTMLFormElement, endpoint: string): void {
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
   const success = wrap.querySelector<HTMLElement>('[data-success]');
   const touched = new WeakSet<Control>();
+  const captcha = attachCaptcha(form, () => {
+    if (status?.classList.contains('is-error')) setStatus('');
+  });
 
   const controls = () =>
     Array.from(form.querySelectorAll<Control>('.field__input')).filter((c) => !c.matches(':disabled'));
@@ -128,6 +132,13 @@ function wireForm(form: HTMLFormElement, endpoint: string): void {
       return;
     }
 
+    const token = captcha && !SIMULATE_SUBMIT ? await captcha.token() : '';
+    if (captcha && !SIMULATE_SUBMIT && !token) {
+      setStatus('Please complete the "I am human" check above the button.', true);
+      form.querySelector<HTMLElement>('[data-captcha]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+
     if (submit) submit.disabled = true;
     setStatus('Sending');
     const payload: Record<string, string> = {};
@@ -135,6 +146,7 @@ function wireForm(form: HTMLFormElement, endpoint: string): void {
       if (typeof value !== 'string' || (name !== 'botcheck' && value.trim() === '')) continue;
       payload[RAW_FIELDS.has(name) ? name : (EMAIL_LABELS[name] ?? name)] = value.trim();
     }
+    if (token) payload['cf-turnstile-response'] = token;
 
     try {
       if (SIMULATE_SUBMIT) {
@@ -147,6 +159,7 @@ function wireForm(form: HTMLFormElement, endpoint: string): void {
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.success === false) {
+          if (response.status === 403 && result.message) throw Object.assign(new Error(result.message), { shown: true });
           throw new Error(`Form failed: ${response.status} ${result.message ?? ''}`);
         }
       }
@@ -167,7 +180,9 @@ function wireForm(form: HTMLFormElement, endpoint: string): void {
     } catch (error) {
       console.error(error);
       if (submit) submit.disabled = false;
-      setStatus('That did not go through. Please try again in a moment.', true);
+      captcha?.reset();
+      const shown = error instanceof Error && (error as Error & { shown?: boolean }).shown;
+      setStatus(shown ? (error as Error).message : 'That did not go through. Please try again in a moment.', true);
     }
   });
 }

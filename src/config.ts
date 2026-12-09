@@ -12,6 +12,14 @@
 export const FORM_ENDPOINT = '/api/enquiry';
 
 /**
+ * Cloudflare Turnstile ("I am human" check) on both forms. The public site key
+ * comes from the VITE_TURNSTILE_SITE_KEY Railway variable (read at build time);
+ * the matching TURNSTILE_SECRET_KEY lets server.mjs reject bot submissions.
+ * Leave both unset to turn the check off.
+ */
+export const TURNSTILE_SITE_KEY: string = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '';
+
+/**
  * While true, submitting skips the network and shows the success state after a
  * short pause. Keep false so enquiries are actually sent.
  */
